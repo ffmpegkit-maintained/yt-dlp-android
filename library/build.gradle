@@ -91,6 +91,12 @@ mavenPublishing {
             url = "https://github.com/ffmpegkit-maintained/yt-dlp-android"
             connection = "scm:git:git://github.com/ffmpegkit-maintained/yt-dlp-android.git"
             developerConnection = "scm:git:ssh://git@github.com/ffmpegkit-maintained/yt-dlp-android.git"
+            // ⚠️ Le tag n'est pas deduit de la version : les conventions de tag de ce
+            // depot ont change, et un tag faux a l'air d'une reponse. Passe
+            // explicitement a la publication : -Ppublish.tag=<tag>
+            if (project.findProperty('publish.tag')) {
+                tag = project.findProperty('publish.tag')
+            }
         }
     }
 }
@@ -101,3 +107,21 @@ tasks.register("copyThirdPartyNotices", Copy) {
     into layout.projectDirectory.dir("src/main/assets")
 }
 tasks.named("preBuild") { dependsOn "copyThirdPartyNotices" }
+
+// ⚠️ La verification NE PEUT PAS vivre dans copyThirdPartyNotices : un doFirst place
+// dedans ne s'execute jamais quand le fichier manque -- un Copy sans source est saute
+// par Gradle (NO-SOURCE). Mesure du 2026-12-01 : la garde restait verte precisement
+// dans le cas qu'elle devait refuser. Une tache separee, dont la copie depend.
+tasks.register("verifyThirdPartyNotices") {
+    description = "Refuse un AAR sans ses avis de tiers"
+    outputs.upToDateWhen { false }
+    doLast {
+        def avis = rootProject.file("THIRD-PARTY-NOTICES.txt")
+        if (!avis.exists() || avis.length() < 200) {
+            throw new GradleException("THIRD-PARTY-NOTICES.txt absent ou trop court : " +
+                "un AAR ne doit pas partir sans ses avis de tiers")
+        }
+    }
+}
+
+tasks.named("copyThirdPartyNotices") { dependsOn "verifyThirdPartyNotices" }

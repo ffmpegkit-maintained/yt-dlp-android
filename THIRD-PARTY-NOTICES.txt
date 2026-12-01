@@ -25,6 +25,59 @@ Copyright (c) 2001-2026 Python Software Foundation.
 Licensed under the PSF License (BSD-like, permissive).
 
 --------------------------------------------------------------------------------
+OPENSSL
+--------------------------------------------------------------------------------
+Copyright (c) 1998-2026 The OpenSSL Project. All rights reserved.
+Licensed under the Apache License 2.0.
+Repository: https://github.com/openssl/openssl
+Shipped as libssl_python.so and libcrypto_python.so.
+
+--------------------------------------------------------------------------------
+SQLITE
+--------------------------------------------------------------------------------
+SQLite is in the public domain. No claim of copyright is made.
+Home: https://sqlite.org
+Shipped as libsqlite3_python.so.
+
+--------------------------------------------------------------------------------
+BZIP2
+--------------------------------------------------------------------------------
+Copyright (c) 1996-2019 Julian R Seward. All rights reserved.
+Licensed under the bzip2 BSD-style license.
+Reached through Python's _bz2 module.
+
+--------------------------------------------------------------------------------
+XZ UTILS / LIBLZMA
+--------------------------------------------------------------------------------
+liblzma is in the public domain (XZ Utils; 0BSD for later releases).
+Home: https://tukaani.org/xz/
+Reached through Python's _lzma module.
+
+--------------------------------------------------------------------------------
+ZLIB
+--------------------------------------------------------------------------------
+Copyright (c) 1995-2026 Jean-loup Gailly and Mark Adler.
+Licensed under the zlib License.
+Home: https://zlib.net
+Reached through Python's zlib module.
+
+--------------------------------------------------------------------------------
+CERTIFI
+--------------------------------------------------------------------------------
+Copyright (c) 2026 Kenneth Reitz.
+Licensed under the Mozilla Public License 2.0.
+Contains the Mozilla CA certificate bundle.
+Repository: https://github.com/certifi/python-certifi
+
+--------------------------------------------------------------------------------
+LLVM LIBC++
+--------------------------------------------------------------------------------
+Copyright (c) 2009-2026 the LLVM Project contributors.
+Licensed under the Apache License 2.0 with LLVM Exceptions.
+Home: https://libcxx.llvm.org
+Shipped as libc++_shared.so, copied from the Android NDK.
+
+--------------------------------------------------------------------------------
 TERMS OF SERVICE NOTICE
 --------------------------------------------------------------------------------
 This library provides the technical capability to download media from
