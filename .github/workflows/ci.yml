@@ -12,7 +12,7 @@ jobs:
   docs-version-check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Docs version consistency check
         # Source of truth = what's ACTUALLY live on Maven Central (not gradle.properties'
