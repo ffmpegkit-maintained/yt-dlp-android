@@ -91,9 +91,9 @@ mavenPublishing {
             url = "https://github.com/ffmpegkit-maintained/yt-dlp-android"
             connection = "scm:git:git://github.com/ffmpegkit-maintained/yt-dlp-android.git"
             developerConnection = "scm:git:ssh://git@github.com/ffmpegkit-maintained/yt-dlp-android.git"
-            // ⚠️ Le tag n'est pas deduit de la version : les conventions de tag de ce
-            // depot ont change, et un tag faux a l'air d'une reponse. Passe
-            // explicitement a la publication : -Ppublish.tag=<tag>
+            // ⚠️ The tag is not derived from the version: this repository's tag
+            // conventions have changed, and a wrong tag looks like an answer. Pass it
+            // explicitly when publishing: -Ppublish.tag=<tag>
             if (project.findProperty('publish.tag')) {
                 tag = project.findProperty('publish.tag')
             }
@@ -101,25 +101,25 @@ mavenPublishing {
     }
 }
 
-// --- THIRD-PARTY-NOTICES : bundle automatique dans les assets de l'AAR ---
+// --- THIRD-PARTY-NOTICES: bundled automatically into the AAR's assets ---
 tasks.register("copyThirdPartyNotices", Copy) {
     from rootProject.file("THIRD-PARTY-NOTICES.txt")
     into layout.projectDirectory.dir("src/main/assets")
 }
 tasks.named("preBuild") { dependsOn "copyThirdPartyNotices" }
 
-// ⚠️ La verification NE PEUT PAS vivre dans copyThirdPartyNotices : un doFirst place
-// dedans ne s'execute jamais quand le fichier manque -- un Copy sans source est saute
-// par Gradle (NO-SOURCE). Mesure du 2026-12-01 : la garde restait verte precisement
-// dans le cas qu'elle devait refuser. Une tache separee, dont la copie depend.
+// ⚠️ The check CANNOT live inside copyThirdPartyNotices: a doFirst placed in there
+// never runs when the file is missing -- a Copy with no source is skipped by Gradle
+// (NO-SOURCE). Measured 2026-12-01: the guard stayed green in precisely the case it
+// was meant to refuse. A separate task, which the copy depends on.
 tasks.register("verifyThirdPartyNotices") {
-    description = "Refuse un AAR sans ses avis de tiers"
+    description = "Refuses an AAR that has no third-party notices"
     outputs.upToDateWhen { false }
     doLast {
-        def avis = rootProject.file("THIRD-PARTY-NOTICES.txt")
-        if (!avis.exists() || avis.length() < 200) {
-            throw new GradleException("THIRD-PARTY-NOTICES.txt absent ou trop court : " +
-                "un AAR ne doit pas partir sans ses avis de tiers")
+        def notices = rootProject.file("THIRD-PARTY-NOTICES.txt")
+        if (!notices.exists() || notices.length() < 200) {
+            throw new GradleException("THIRD-PARTY-NOTICES.txt missing or too short: " +
+                "an AAR must not ship without its third-party notices")
         }
     }
 }
