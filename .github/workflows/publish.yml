@@ -36,7 +36,7 @@ jobs:
           ./gradlew :library:assembleRelease :compat:assembleRelease
 
       - name: Upload AAR artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: yt-dlp-android-${{ github.ref_name }}
           path: |
