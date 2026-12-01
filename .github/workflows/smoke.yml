@@ -1,0 +1,82 @@
+name: Smoke (monthly)
+
+# ⚠️ Ce depot ne construit qu'au moment de publier -- c'est-a-dire au moment ou une
+# panne coute le plus cher.
+#
+# Mesure du 2026-12-01 : `android-actions/setup-android@v3` a echoue dans deux builds et
+# reussi dans une publication le MEME jour. L'image du runner GitHub change
+# progressivement, et l'action ne savait plus accepter les licences du SDK preinstalle.
+# Rien n'avait tourne ici depuis juillet, donc rien ne pouvait le dire.
+#
+# Ceci ne compile aucun natif. Il monte l'environnement et fait configurer Gradle --
+# exactement les etapes qui ont pourri -- en deux minutes par mois.
+
+on:
+  schedule:
+    - cron: "17 6 8 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v4
+
+      # ⚠️ `bash ./gradlew`, pas `./gradlew` : le fichier est enregistre en 100644 dans
+      # ce depot (cree depuis Windows), et un runner Linux repond `exit 126` -- « pas
+      # executable ». Mesure du 2026-12-01, premiere version de cette sentinelle.
+      #
+      # Pas de build : la configuration suffit a exercer le plugin Android, le catalogue
+      # de versions, les depots de dependances et la chaine d'outils declaree. C'est la
+      # que se voit un environnement qui a bouge.
+      - name: Gradle configures this project
+        run: bash ./gradlew :library:tasks --no-daemon
+
+      # ⚠️ Le battement de coeur n'est pas decoratif.
+      #
+      # GitHub DESACTIVE un workflow planifie apres 60 jours sans activite dans le
+      # depot. Un passage de workflow ne compte PAS comme activite : une sentinelle qui
+      # tourne sans rien ecrire finirait par s'eteindre toute seule, en silence --
+      # exactement le defaut qu'elle surveille.
+      #
+      # Elle ecrit donc la date de son passage dans le depot. Un commit par mois, qui
+      # remet le compteur a zero et laisse une trace lisible de la derniere fois ou
+      # quelqu'un a verifie que ce projet se configure encore.
+      - name: Heartbeat - keep this repository active
+        if: success()
+        run: |
+          mkdir -p .github
+          printf 'dernier passage de la sentinelle : %s\nrun : %s\n' \
+            "$(date -u '+%Y-%m-%d %H:%M UTC')" \
+            "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}" \
+            > .github/DERNIERE-SENTINELLE.txt
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/DERNIERE-SENTINELLE.txt
+          if git diff --cached --quiet; then
+            echo "rien a ecrire"
+          else
+            git commit -qm "sentinelle : ce projet se configure encore [skip ci]"
+            git push -q
+            echo "battement ecrit : le compteur des 60 jours repart"
+          fi
+
+      - name: What this did and did not check
+        if: always()
+        run: |
+          echo "Verifie : runner, JDK, setup-android, configuration Gradle de :library."
+          echo "NON verifie : la compilation native, les tests, la publication."
+          echo "Une panne plus profonde que ces etapes ne sera pas vue ici."

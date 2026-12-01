@@ -1,0 +1,20 @@
+# ⚠️ Les actions se mettent a jour, et un depot dormant ne le sait pas.
+#
+# Mesure du 2026-12-01 : `android-actions/setup-android@v3` avait cesse de fonctionner
+# avec les runners recents, et la v4 existait. Personne ne l'avait propose, parce que
+# rien ne surveillait les versions d'actions ici.
+#
+# ⚠️ Ceci n'attrape PAS l'usure d'environnement -- une action inchangee sous un runner
+# qui bouge. C'est le role de Smoke (monthly). Les deux sont complementaires, et aucun
+# des deux ne remplace l'autre.
+#
+# Effet de bord utile : une PR Dependabot compte comme activite du depot, ce qui empeche
+# GitHub de desactiver le workflow planifie apres 60 jours de sommeil.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    commit-message:
+      prefix: "ci"

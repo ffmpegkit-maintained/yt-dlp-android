@@ -37,8 +37,23 @@ android {
             else                             { buildPython "python3.13" }
             version "3.13"
             pip {
-                install "yt-dlp"
-                install "certifi"
+                // ⚠️ yt-dlp est EPINGLE depuis le 2026-12-01.
+                //
+                // Il ne l'etait pas, et c'est ce que l'AAR publie 2.0.2 a revele : il
+                // embarque yt_dlp-2026.6.9, fige au jour de sa compilation, alors que
+                // l'amont etait a 2026.11.23 -- cinq mois et demi. Pour yt-dlp c'est
+                // beaucoup : ses extracteurs cassent au rythme ou les sites changent,
+                // et c'est exactement ce que cette bibliotheque apporte.
+                //
+                // Sans epingle, le contenu du produit depend du jour de la compilation :
+                // ni reproductible, ni visible. La veille mensuelle
+                // (.github/workflows/veille-versions.yml) ouvre une issue quand cette
+                // ligne decroche de ce qui est publie.
+                install "yt-dlp==2026.11.23"
+                // certifi porte le magasin de certificats racine de Mozilla : une
+                // version figee au jour de la compilation finit par refuser des sites
+                // dont l'autorite a change. L'AAR 2.0.2 publie embarque 2026.6.17.
+                install "certifi==2026.11.20"
             }
         }
     }

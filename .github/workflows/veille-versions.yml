@@ -1,0 +1,74 @@
+name: Veille des versions (monthly)
+
+# ⚠️ Rien ne surveillait ces versions. Pas une veille endormie : aucune veille.
+#
+# Mesure du 2026-12-01, lue dans l'AAR publie sur Maven Central et non dans la recette :
+#
+#     yt_dlp-2026.6.9.dist-info        amont ce jour-la : 2026.11.23
+#
+# Cinq mois et demi, sur la dependance dont toute la valeur est d'etre a jour -- un
+# extracteur yt-dlp casse quand un site change, c'est hebdomadaire. Et elle n'etait pas
+# epinglee : ce qui partait dependait du jour de la compilation.
+#
+# Cette veille compare ce que la recette epingle a ce que PyPI publie, et ouvre une
+# issue quand ca decroche. Une issue, pas un courriel : elle reste visible, elle se
+# ferme, et elle ne se perd pas dans une boite de reception.
+
+on:
+  schedule:
+    - cron: "23 7 9 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  veille:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: What we pin, against what upstream publishes
+        id: veille
+        run: python3 tools/veille-versions.py
+
+      # ⚠️ Une issue par mois serait du bruit, et le bruit se filtre -- donc se perd.
+      # On met a jour la meme issue tant qu'elle est ouverte.
+      - name: Open or update the issue
+        if: failure() && steps.veille.outputs.retard == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITRE="Veille des versions : une dependance a decroche"
+          CORPS=$(printf '%s\n\n%s\n\n%s\n' \
+            "${{ steps.veille.outputs.rapport }}" \
+            "Mesure du $(date -u '+%Y-%m-%d'), run ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
+            "Une ligne « l'AAR livre X alors que la recette epingle Y » se ferme en PUBLIANT, pas en modifiant la recette.")
+          EXISTANTE=$(gh issue list --state open --search "$TITRE" --json number,title \
+            --jq ".[] | select(.title == \"$TITRE\") | .number" | head -1)
+          if [ -n "$EXISTANTE" ]; then
+            gh issue comment "$EXISTANTE" --body "$CORPS"
+            echo "issue #$EXISTANTE mise a jour"
+          else
+            gh issue create --title "$TITRE" --body "$CORPS"
+          fi
+
+      - name: Close the issue when nothing is behind
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITRE="Veille des versions : une dependance a decroche"
+          N=$(gh issue list --state open --search "$TITRE" --json number,title \
+            --jq ".[] | select(.title == \"$TITRE\") | .number" | head -1)
+          if [ -n "$N" ]; then
+            gh issue close "$N" --comment "Plus rien en retard au $(date -u '+%Y-%m-%d')."
+          else
+            echo "rien a fermer"
+          fi
